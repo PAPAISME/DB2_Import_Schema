@@ -1,0 +1,64 @@
+你好~~好久不見
+
+我在前人的 Code 裡面發現 db2look 出來的 obj.clp 共分為這 19 種可能的物件宣告種類
+
+(特別提醒一件事情~~前人的 obj.clp 的結尾符號是 @) 
+
+1. CREATE TABLE
+2. CREATE SUMMARY
+3. CREATE GLOBAL
+4. CREATE VIEW
+5. CREATE UNIQUE INDEX
+6. ALTER TABLE
+7. REFRESH TABLE
+8. CREATE SEQUENCE
+9. ALTER SEQUENCE
+10. CREATE INDEX
+11. CREATE TRIGGER
+12. CREATE PROCEDURE
+13. CREATE FUNCTION
+14. CREATE ALIAS
+15. CREATE AUDIT POLICY
+16. CREATE WRAPPER
+17. CREATE USER MAPPING
+18. CREATE SERVER
+19. CREATE NICKNAME
+
+如同之前你講的~~DB2 應該確實已經將基本的順序搞定大約 90%
+
+但可能會有 dependency 關係或者跨 Schema 的複雜 View (從我們的 DB 裡面我沒有發現 Stored Procedure, 所以可以忽略 Stored Procedure)
+
+而我看過前人寫的 Code~~基本上就是針對 obj.clp 做前置處理
+
+這些前置處理包括
+
+(1) 拿掉特定 Tables 的物件 Block （舉例: 從 CREATE TABLE 開始一直到可能是 CREATE 對應 TABLE 的 INDEX 一整段區塊)
+（2）拿掉所有 CREATE SCHEMA 的語法
+(3) 拿掉所有 EXPLAIN 和 ADVISE 開頭相關的所有物件 Block 和相關語法
+(4) 拿掉所有特定 SCHEMA 相關的所有 Objects 的物件 Block
+
+以上這四步我都已經寫完對應的 python code 了
+
+執行上面這四步的前置作業後的 obj.clp 就是接下來我們想要處理的 obj.clp
+
+所以接下來我們就是需要在 obj.clp 檔案中去根據最開始提到的 19 種物件宣告 Types
+
+去找出每個物件的宣告 Block 區域, 將其定義為 19 種 type 的其中一種
+
+接著就是去看是否有任何 dependency 關係或者跨 Schema 的複雜 View 的這種狀況 (請你再想想是否還有其他可能的狀況)
+
+將每個物件的 Dependency 關係詳細的列出來後
+
+看是否有任何演算法可以快速的根據 Dependency chain 一層一層的去把物件全部建立出來
+
+這樣就不會有任何錯誤了
+
+我這邊還有另外一種想法, 你可以參考看看這樣合不合理
+
+看是否有機會再得到 Dependency chain 後, 根據 dependency chain 把所有物件再根據 chain 的順序逐步塞到另外一個 obj_orderclp
+
+這樣我就可以利用 db2 -vtf obj_new.clp -z obj_new.log 這個簡單的指令~~執行一個指令就可以按部就班把所有物件建立出來
+
+你可以想看看是否可以做到
+
+或者有任何建議都可以和我說
